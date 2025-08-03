@@ -84,3 +84,30 @@ ggsave("plots/counterexample.pdf", device=cairo_pdf,
 
 emdist::emdw(real_pmf$rbo, real_pmf$prob, est_pmf_basic$rbo, est_pmf_basic$prob)
 emdist::emdw(real_pmf$rbo, real_pmf$prob, est_pmf_cull$rbo, est_pmf_cull$prob)
+
+
+
+
+pair <- lapply(list(x="a (b c) d e", y="a b c x y"), from_string)
+
+est_pmf_basic <- estimate_pmf(pair, p=0.9, convolution_fn=basic_convolution)
+est_pmf_cull <- estimate_pmf(pair, p=0.9, convolution_fn=cull_all_convolution)
+real_pmf <- complete_pmf(pair, p=0.9)
+
+ggplot(mapping=aes(x=rbo, xend=rbo, y=prob, yend=0)) +
+  scale_y_continuous(limits=c(0, 0.65)) +
+  scale_x_continuous(limits=c(.3, .7)) +
+  scale_color_brewer(type="qual", direction=-1, palette=3) +
+  geom_segment(data=real_pmf, aes(color="Actual"), linewidth=1.5) +
+#  geom_segment(data=est_pmf_basic, aes(color="Basic convolution"), linewidth=1.5, position=position_nudge(x=0.005)) + 
+#  geom_segment(data=est_pmf_cull, aes(color="Culling convolution"), linewidth=1.5, position=position_nudge(x=0.01)) +
+  geom_point(data=real_pmf, aes(color="Actual"), size=3) +
+#  geom_point(data=est_pmf_basic, aes(color="Basic convolution"), size=3, position=position_nudge(x=0.005)) +
+#  geom_point(data=est_pmf_cull, aes(color="Culling convolution"), size=3, position=position_nudge(x=0.01)) +
+  labs(x="RBO value", y="Probability", colour="Estimation method")
+
+ggsave("plots/counterexample.pdf", device=cairo_pdf,
+       width = 12, height = 6, units= "cm")
+
+emdist::emdw(real_pmf$rbo, real_pmf$prob, est_pmf_basic$rbo, est_pmf_basic$prob)
+emdist::emdw(real_pmf$rbo, real_pmf$prob, est_pmf_cull$rbo, est_pmf_cull$prob)
